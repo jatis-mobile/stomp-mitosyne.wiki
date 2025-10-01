@@ -1,82 +1,181 @@
-# STOMP Auto-Scaling Service Wiki
+# STOMP ActiveMQ Autoscale Library
 
-Welcome to the **STOMP Auto-Scaling Service** documentation! This service is a production-ready STOMP messaging service implemented in Rust with intelligent auto-scaling capabilities, comprehensive error handling, and automatic reconnection features.
-
-## 🚀 What is STOMP Auto-Scaling Service?
-
-A powerful Rust-based messaging service that supports both **ActiveMQ** and **Apache Artemis** brokers with intelligent auto-scaling capabilities.
+A production-ready STOMP messaging library implemented in Rust with intelligent auto-scaling capabilities, comprehensive error handling, and automatic reconnection features. Designed for both **ActiveMQ** and **Apache Artemis** brokers.
 
 ## ✨ Key Features
 
-### 🎯 Auto-Scaling Engine
-- **Dynamic Worker Management**: Automatically scale consumer workers based on real-time queue metrics
-- **Multi-Broker Support**: Works with both ActiveMQ and Apache Artemis
-- **Real-time Monitoring**: Monitors via broker's Jolokia REST API
-- **Smart Scaling Logic**: Configurable thresholds with cooldown periods to prevent flapping
-- **Flexible Configuration**: Set min/max worker limits per queue with fallback to static mode
-
-### 🔄 Reliability & Resilience
-- **Auto-Reconnection**: Exponential backoff strategy with configurable retry limits
-- **Connection Recovery**: Seamless subscription restoration after network failures
-- **Graceful Shutdown**: Clean shutdown handling with proper connection cleanup
-- **Error Handling**: Comprehensive error management with structured logging
-
-### 🏗️ Architecture
-- **Multi-Subscriber Support**: Load distribution for queues, broadcasting for topics
-- **Modular Design**: Clean separation of concerns with async/await patterns
-- **YAML Configuration**: Flexible configuration with environment variable overrides
-- **Production Ready**: Heartbeat management, timeout handling, and monitoring
-
-### How Auto-Scaling Works
-
-1. **Monitor**: Query broker every 5 seconds (configurable) for queue metrics
-2. **Decide**: Compare queue depth with current worker count
-3. **Scale**: Dynamically spawn/stop workers while maintaining connections
-4. **Cool Down**: 30-second cooldown prevents rapid scaling changes
-
-## 📚 Documentation Structure
-
-| Page | Description |
-|------|-------------|
-| **[Installation](Installation.md)** | Setup, prerequisites, and quick start guide |
-| **[Configuration](Configuration.md)** | Complete configuration reference and examples |
-| **[Multi Broker Support](Multi-Broker-Support.md)** | ActiveMQ and Apache Artemis configuration |
-| **[API Reference](API-Reference.md)** | Complete API usage guide and examples |
-| **[Testing](Testing.md)** | Unit tests, integration tests, and manual testing |
-| **[Deployment](Deployment.md)** | Production deployment guides for Docker, K8s, etc. |
-| **[Monitoring](Monitoring.md)** | Health checks, metrics, and troubleshooting |
-| **[Dependencies](Dependencies.md)** | Complete dependency list and versions |
-| **[Contributing](Contributing.md)** | How to contribute to the project |
-| **[FAQ](FAQ.md)** | Frequently asked questions |
-| **[Troubleshooting](Troubleshooting.md)** | Common issues and solutions |
+- 🎯 **Auto-Scaling Engine**: Dynamic worker management based on real-time queue metrics
+- 🔄 **Multi-Broker Support**: Works seamlessly with both ActiveMQ and Apache Artemis
+- 📤 **High-Performance Producer**: Efficient connection reuse and JMS standard headers
+- 📥 **Flexible Message Listeners**: Queue and topic support with custom handlers
+- 🔄 **Reliability & Resilience**: Auto-reconnection with exponential backoff
+- 🏗️ **Production Ready**: Comprehensive monitoring and graceful shutdown
+- ⚡ **Async/Await Native**: Built on Tokio for high-performance async operations
+- 🛡️ **Type Safety**: Leverages Rust's type system for compile-time guarantees
 
 ## 🚀 Quick Start
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/rajebdev/stomp-activemq-autoscale.git
-   cd stomp-activemq-autoscale
-   ```
+### Simple Producer Example
 
-2. **Configure the service** - See [Configuration](Configuration.md)
+```rust
+use stomp_activemq_autoscale::{
+    config::Config,
+    stomp_producer::StompProducer,
+};
+use anyhow::Result;
 
-3. **Build and run**
-   ```bash
-   cargo build --release
-   cargo run
-   ```
+#[tokio::main]
+async fn main() -> Result<()> {
+    // Load configuration
+    let config = Config::load("config.yaml")?;
+    
+    // Create producer with connection reuse
+    let mut producer = StompProducer::new(config).await?;
+    
+    // Send simple messages
+    producer.send_queue("orders", "New order #12345").await?;
+    producer.send_topic("notifications", "Order processed").await?;
+    
+    // Send with JMS headers
+    let mut headers = std::collections::HashMap::new();
+    headers.insert("JMSPriority".to_string(), "5".to_string());
+    headers.insert("JMSDeliveryMode".to_string(), "PERSISTENT".to_string());
+    
+    producer.send_queue_with_headers(
+        "priority_orders", 
+        r#"{"order_id": 12345, "total": 99.99}"#, 
+        headers
+    ).await?;
+    
+    Ok(())
+}
+```
 
-## 🤝 Need Help?
+### Simple Consumer Example
 
-- Check the [FAQ](FAQ.md) for common questions
-- See [Troubleshooting](Troubleshooting.md) for problem solving
-- Read [API Reference](API-Reference.md) for usage examples
+```rust
+use stomp_activemq_autoscale::{
+    config::Config,
+    stomp_listener::StompListener,
+};
+use anyhow::Result;
 
-## 📄 License
+async fn handle_order(message: String) -> Result<()> {
+    println!("📦 Processing order: {}", message);
+    // Add your business logic here
+    Ok(())
+}
 
-This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
+async fn handle_notification(message: String) -> Result<()> {
+    println!("🔔 Notification: {}", message);
+    Ok(())
+}
 
-## 🏷️ Version
+#[tokio::main]
+async fn main() -> Result<()> {
+    let config = Config::load("config.yaml")?;
+    
+    let listener = StompListener::new(config)
+        .add_queue("orders", handle_order)
+        .add_topic("notifications", handle_notification);
+    
+    // Run with graceful shutdown
+    let shutdown_handle = listener.run_background();
+    
+    // Wait for Ctrl+C
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {
+            println!("🛑 Shutting down gracefully...");
+            shutdown_handle.shutdown_and_wait().await?;
+        }
+    }
+    
+    Ok(())
+}
+```
 
-- **v0.1.0** - Development version with multi-broker support and auto-scaling
-- See [Releases](https://github.com/rajebdev/stomp-activemq-autoscale/releases) for changelog
+### Minimal Configuration
+
+Create `config.yaml`:
+
+```yaml
+service:
+  name: "my-stomp-service"
+  version: "1.0.0"
+  description: "My STOMP messaging service"
+
+broker:
+  type: "activemq"
+  host: "localhost"
+  username: "admin"
+  password: "admin"
+  stomp_port: 61613
+  web_port: 8161
+  heartbeat_secs: 30
+  broker_name: "localhost"
+
+destinations:
+  queues:
+    orders: "/queue/orders"
+    priority_orders: "/queue/priority.orders"
+  topics:
+    notifications: "/topic/notifications"
+
+scaling:
+  enabled: true
+  interval_secs: 5
+  workers:
+    orders: "1-4"          # Auto-scale 1-4 workers
+    priority_orders: "2"    # Fixed 2 workers
+```
+
+## 📖 Documentation Structure
+
+| Page | Description |
+|------|-------------|
+| **[🏠 Home](Home.md)** | This overview and quick start |
+| **[⚙️ Installation Guide](Installation-Guide.md)** | Setup, prerequisites, and broker configuration |
+| **[🔧 Configuration Reference](Configuration-Reference.md)** | Complete configuration documentation |
+| **[📚 API Documentation](API-Documentation.md)** | Detailed API reference and examples |
+| **[💡 Examples and Usage](Examples-and-Usage.md)** | Comprehensive usage examples |
+| **[✨ Best Practices](Best-Practices.md)** | Rust patterns and performance tips |
+| **[🔄 Multi-Broker Support](Multi-Broker-Support.md)** | ActiveMQ vs Artemis configuration |
+| **[🧪 Testing Guide](Testing-Guide.md)** | Testing strategies and examples |
+| **[🔍 Troubleshooting](Troubleshooting.md)** | Common issues and solutions |
+| **[🤝 Contributing Guide](Contributing-Guide.md)** | Development and contribution guidelines |
+
+## 🎯 How Auto-Scaling Works
+
+1. **Monitor**: Query broker every 5 seconds for queue depth metrics
+2. **Decide**: Compare queue depth with current worker count using configurable thresholds
+3. **Scale**: Dynamically spawn/stop workers while maintaining connection pools
+4. **Cool Down**: 30-second cooldown prevents rapid scaling oscillations
+
+## 🏗️ Architecture Overview
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Application   │    │  STOMP Library  │    │  Message Broker │
+│                 │    │                 │    │  (ActiveMQ/     │
+│  ┌───────────┐  │    │  ┌───────────┐  │    │   Artemis)      │
+│  │ Producer  │──┼────┼─►│  Client   │──┼────┼─► Queues/Topics │
+│  └───────────┘  │    │  │  Pool     │  │    │                 │
+│                 │    │  └───────────┘  │    │                 │
+│  ┌───────────┐  │    │                 │    │                 │
+│  │ Listener  │◄─┼────┼─►┌───────────┐  │    │                 │
+│  │ Handlers  │  │    │  │Auto-Scale │◄─┼────┼─► Queue Metrics │
+│  └───────────┘  │    │  │  Engine   │  │    │                 │
+└─────────────────┘    │  └───────────┘  │    └─────────────────┘
+                       └─────────────────┘
+```
+
+## 🚦 Getting Started
+
+1. **[Install Prerequisites](Installation-Guide.md)** - Rust toolchain and message broker
+2. **[Configure Your Service](Configuration-Reference.md)** - Set up connection and destinations
+3. **[Run Examples](Examples-and-Usage.md)** - Try the comprehensive examples
+4. **[Read Best Practices](Best-Practices.md)** - Learn optimal usage patterns
+
+---
+
+**Next**: [Installation Guide](Installation-Guide.md) →

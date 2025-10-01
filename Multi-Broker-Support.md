@@ -1,344 +1,523 @@
 # Multi-Broker Support
 
-The STOMP Auto-Scaling Service supports both **ActiveMQ** and **Apache Artemis** brokers through a unified configuration interface.
+The STOMP ActiveMQ Autoscale library supports both **Apache ActiveMQ Classic** and **Apache Artemis** brokers. This page covers configuration differences, compatibility, and best practices for each broker type.
 
-## 🏗️ Architecture
+## 🔄 Supported Brokers
 
-The service uses a broker abstraction layer that automatically detects and adapts to different broker types:
+| Broker | Version Support | STOMP Version | Auto-Scaling Support |
+|--------|----------------|---------------|---------------------|
+| **Apache ActiveMQ Classic** | 5.15+ | STOMP 1.2 | ✅ Full support |
+| **Apache Artemis** | 2.6+ | STOMP 1.2 | ✅ Full support |
 
-```rust
-// Broker abstraction
-pub trait BrokerMonitor {
-    async fn get_queue_metrics(&self, queue_name: &str) -> Result<QueueMetrics>;
-    async fn get_queue_consumers(&self, queue_name: &str) -> Result<i32>;
-    async fn is_healthy(&self) -> Result<bool>;
-}
+## ⚙️ Configuration Differences
 
-// Implementations
-- ActiveMQMonitor
-- ArtemisMonitor
-```
-
-## 🔧 ActiveMQ Configuration
-
-### Basic ActiveMQ Setup
+### ActiveMQ Classic Configuration
 
 ```yaml
-# ActiveMQ Configuration
+# ActiveMQ Classic setup
+service:
+  name: "my-activemq-service"
+  version: "1.0.0"
+  description: "Service using ActiveMQ Classic"
+
 broker:
-  type: "activemq"                # Specify ActiveMQ
-  host: "localhost"               # ActiveMQ server
-  username: "admin"               # Default ActiveMQ credentials
+  type: "activemq"                    # Required: specify ActiveMQ
+  host: "activemq.example.com"
+  username: "admin"
   password: "admin"
-  stomp_port: 61613              # Standard STOMP port
-  web_port: 8161                 # ActiveMQ web console
+  stomp_port: 61613                   # Default STOMP port
+  web_port: 8161                      # Web console port
   heartbeat_secs: 30
-  broker_name: "localhost"       # ActiveMQ broker name
+  broker_name: "activemq-cluster"
 
 destinations:
   queues:
-    orders: "/queue/orders"       # ActiveMQ queue format
-    payments: "/queue/payments"
-    notifications: "/queue/notifications"
+    orders: "/queue/orders"           # Standard queue format
+    dlq: "/queue/DLQ"                 # Dead letter queue
+    priority: "/queue/priority.orders"
   topics:
-    events: "/topic/events"       # ActiveMQ topic format
-    alerts: "/topic/alerts"
-```
-
-### ActiveMQ-Specific Features
-
-- **Queue Format**: `/queue/queue_name`
-- **Topic Format**: `/topic/topic_name`
-- **Broker Name**: Usually `"localhost"` for standard installations
-- **Web Console**: Available at `http://host:8161/admin`
-- **Jolokia API**: Used for monitoring at `http://host:8161/api/jolokia`
-
-### ActiveMQ Production Configuration
-
-```yaml
-broker:
-  type: "activemq"
-  host: "activemq.production.com"
-  username: "stomp_user"
-  password: "${ACTIVEMQ_PASSWORD}"     # Environment variable
-  stomp_port: 61613
-  web_port: 8161
-  heartbeat_secs: 60                   # Longer heartbeat for production
-  broker_name: "production-broker"     # Custom broker name
+    events: "/topic/events"           # Standard topic format
+    notifications: "/topic/notifications"
 
 scaling:
   enabled: true
-  interval_secs: 10                    # Less frequent monitoring
+  interval_secs: 5
   workers:
-    order_processing: "4-16"           # Higher capacity
-    payment_processing: "2-8"
-    notifications: "1-4"
+    orders: "2-8"                     # Auto-scale based on queue depth
+    priority: "1-3"
 ```
 
-## 🔧 Apache Artemis Configuration
-
-### Basic Artemis Setup
+### Apache Artemis Configuration
 
 ```yaml
-# Apache Artemis Configuration
+# Apache Artemis setup
+service:
+  name: "my-artemis-service"
+  version: "1.0.0"
+  description: "Service using Apache Artemis"
+
 broker:
-  type: "artemis"                 # Specify Artemis
-  host: "10.0.7.127"             # Artemis server
-  username: "admin"               # Artemis credentials
-  password: "admin"
-  stomp_port: 61613              # Standard STOMP port
-  web_port: 8161                 # Artemis web console
+  type: "artemis"                     # Required: specify Artemis
+  host: "artemis.example.com"
+  username: "artemis"
+  password: "artemis"
+  stomp_port: 61613                   # Same STOMP port as ActiveMQ
+  web_port: 8161                      # Web console port
   heartbeat_secs: 30
-  broker_name: "broker"          # Artemis broker name (usually "broker")
+  broker_name: "artemis-cluster"
 
 destinations:
   queues:
-    transactions: "jns.db.transaction"    # Artemis queue format (no prefix)
-    orders: "orders.processing"
-    payments: "payments.incoming"
+    orders: "/queue/orders"           # Same format as ActiveMQ
+    dlq: "/queue/DLQ"                 # Dead letter queue
+    anycast: "/queue/anycast.orders"  # Artemis anycast addressing
   topics:
-    events: "events.system"              # Artemis topic format
-    notifications: "notifications.user"
+    events: "/topic/events"           # Same format as ActiveMQ
+    multicast: "/topic/multicast.events" # Artemis multicast addressing
+
+scaling:
+  enabled: true
+  interval_secs: 5
+  workers:
+    orders: "2-8"                     # Same auto-scaling config
+    anycast: "1-4"
 ```
 
-### Artemis-Specific Features
+## 🚀 Getting Started with Each Broker
 
-- **Queue Format**: `queue_name` (no `/queue/` prefix)
-- **Topic Format**: `topic_name` (no `/topic/` prefix typically)
-- **Broker Name**: Usually `"broker"` for standard installations
-- **Web Console**: Available at `http://host:8161/console`
-- **Jolokia API**: Used for monitoring at `http://host:8161/console/jolokia`
+### Setting Up ActiveMQ Classic
 
-### Artemis Production Configuration
+#### Docker Setup
+
+```bash
+# Run ActiveMQ Classic
+docker run -d \
+  --name activemq \
+  -p 61613:61613 \
+  -p 8161:8161 \
+  -e ACTIVEMQ_ADMIN_LOGIN=admin \
+  -e ACTIVEMQ_ADMIN_PASSCODE=admin \
+  apache/activemq-classic:latest
+
+# Verify it's running
+curl http://localhost:8161/admin/
+```
+
+#### Manual Installation
+
+```bash
+# Download and extract
+wget https://archive.apache.org/dist/activemq/5.18.3/apache-activemq-5.18.3-bin.tar.gz
+tar -xzf apache-activemq-5.18.3-bin.tar.gz
+cd apache-activemq-5.18.3
+
+# Start ActiveMQ
+bin/activemq start
+
+# Check status
+bin/activemq status
+```
+
+### Setting Up Apache Artemis
+
+#### Docker Setup
+
+```bash
+# Run Apache Artemis
+docker run -d \
+  --name artemis \
+  -p 61613:61613 \
+  -p 8161:8161 \
+  -e ARTEMIS_USERNAME=artemis \
+  -e ARTEMIS_PASSWORD=artemis \
+  apache/activemq-artemis:latest
+
+# Verify it's running
+curl http://localhost:8161/console/
+```
+
+#### Manual Installation
+
+```bash
+# Download and extract
+wget https://downloads.apache.org/activemq/activemq-artemis/2.28.0/apache-artemis-2.28.0-bin.tar.gz
+tar -xzf apache-artemis-2.28.0-bin.tar.gz
+cd apache-artemis-2.28.0
+
+# Create broker instance
+bin/artemis create mybroker --user artemis --password artemis --allow-anonymous
+
+# Start the broker
+cd mybroker
+bin/artemis run
+```
+
+## 🔍 Broker-Specific Features
+
+### ActiveMQ Classic Features
+
+#### Queue Prefetch Control
 
 ```yaml
+# ActiveMQ-specific optimizations
+consumers:
+  ack_mode: "client_individual"
+  # ActiveMQ supports prefetch optimization
+  prefetch_size: 100                  # Number of messages to prefetch
+```
+
+#### Message Priorities
+
+```rust
+// ActiveMQ supports message priorities effectively
+use std::collections::HashMap;
+
+async fn send_priority_message(producer: &mut StompProducer) -> Result<()> {
+    let mut headers = HashMap::new();
+    headers.insert("JMSPriority".to_string(), "9".to_string()); // 0-9 scale
+    headers.insert("JMSDeliveryMode".to_string(), "PERSISTENT".to_string());
+    
+    producer.send_queue_with_headers(
+        "priority_queue", 
+        "High priority message",
+        headers
+    ).await?;
+    
+    Ok(())
+}
+```
+
+### Apache Artemis Features
+
+#### Address Model Support
+
+```yaml
+# Artemis supports both anycast and multicast addressing
+destinations:
+  queues:
+    # Anycast (point-to-point) - like traditional queues
+    orders: "/queue/orders"
+    # Explicit anycast addressing
+    direct: "/address/direct::orders"
+    
+  topics:
+    # Multicast (publish-subscribe) - like traditional topics  
+    events: "/topic/events"
+    # Explicit multicast addressing
+    broadcast: "/address/broadcast::events"
+```
+
+#### Resource Management
+
+```yaml
+# Artemis-specific settings (can be configured via broker.xml)
+scaling:
+  enabled: true
+  interval_secs: 5
+  workers:
+    orders: "2-10"
+  # Artemis handles memory and disk management more aggressively
+  artemis_settings:
+    max_memory_usage: "512MB"
+    page_size: "10MB"
+```
+
+## 📊 Performance Characteristics
+
+### ActiveMQ Classic
+
+| Aspect | Characteristics | Best For |
+|--------|-----------------|----------|
+| **Throughput** | High for persistent messages | Traditional enterprise messaging |
+| **Memory Usage** | Can grow with queue depth | Moderate message volumes |
+| **Clustering** | Master/Slave setup | High availability scenarios |
+| **Management** | Rich JMX and web console | Operations monitoring |
+
+### Apache Artemis
+
+| Aspect | Characteristics | Best For |
+|--------|-----------------|----------|
+| **Throughput** | Very high, especially non-persistent | High-performance applications |
+| **Memory Usage** | Better memory management | Large message volumes |
+| **Clustering** | Built-in clustering support | Scalable deployments |
+| **Protocol Support** | Multi-protocol (AMQP, MQTT, STOMP) | Diverse client ecosystems |
+
+## 🔄 Migration Guide
+
+### From ActiveMQ Classic to Artemis
+
+1. **Update Configuration**:
+   ```yaml
+   broker:
+     type: "artemis"  # Change from "activemq"
+     # Keep other settings the same
+   ```
+
+2. **Test Destination Compatibility**:
+   ```rust
+   // No code changes required - same STOMP API
+   producer.send_queue("orders", "test message").await?;
+   ```
+
+3. **Validate Auto-Scaling**:
+   ```bash
+   # Both brokers support the same scaling configuration
+   # Monitor through web consoles to verify behavior
+   ```
+
+### From Artemis to ActiveMQ Classic
+
+1. **Update Configuration**:
+   ```yaml
+   broker:
+     type: "activemq"  # Change from "artemis"
+     # Keep other settings the same
+   ```
+
+2. **Adjust Performance Expectations**:
+   - ActiveMQ Classic may have different throughput characteristics
+   - Monitor queue depths and adjust worker scaling if needed
+
+## 🔧 Connection Examples
+
+### ActiveMQ Classic Connection
+
+```rust
+use stomp_activemq_autoscale::{config::Config, stomp_producer::StompProducer};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let config = Config::load("activemq-config.yaml")?;
+    
+    // Verify we're connecting to ActiveMQ
+    assert_eq!(config.broker.broker_type, BrokerType::ActiveMQ);
+    
+    let mut producer = StompProducer::new(config).await?;
+    println!("Connected to ActiveMQ at {}:{}", 
+             config.broker.host, config.broker.stomp_port);
+    
+    // Send test message
+    producer.send_queue("test", "Hello ActiveMQ!").await?;
+    
+    Ok(())
+}
+```
+
+### Apache Artemis Connection
+
+```rust
+use stomp_activemq_autoscale::{config::Config, stomp_producer::StompProducer};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let config = Config::load("artemis-config.yaml")?;
+    
+    // Verify we're connecting to Artemis
+    assert_eq!(config.broker.broker_type, BrokerType::Artemis);
+    
+    let mut producer = StompProducer::new(config).await?;
+    println!("Connected to Artemis at {}:{}", 
+             config.broker.host, config.broker.stomp_port);
+    
+    // Send test message (same API)
+    producer.send_queue("test", "Hello Artemis!").await?;
+    
+    Ok(())
+}
+```
+
+## 🏗️ High Availability Setup
+
+### ActiveMQ Classic Master/Slave
+
+```yaml
+# Master broker configuration
+broker:
+  type: "activemq"
+  host: "activemq-master.internal"
+  username: "${ACTIVEMQ_USER}"
+  password: "${ACTIVEMQ_PASSWORD}"
+  stomp_port: 61613
+  web_port: 8161
+  broker_name: "master"
+
+# The library will handle failover automatically with retry logic
+retry:
+  max_attempts: -1      # Keep trying to reconnect
+  initial_delay_ms: 1000
+  max_delay_ms: 30000
+  backoff_multiplier: 2.0
+```
+
+### Artemis Cluster
+
+```yaml
+# Artemis cluster configuration
 broker:
   type: "artemis"
-  host: "artemis-cluster.prod.com"
-  username: "service_account"
+  host: "artemis-lb.internal"        # Load balancer endpoint
+  username: "${ARTEMIS_USER}"
   password: "${ARTEMIS_PASSWORD}"
   stomp_port: 61613
   web_port: 8161
-  heartbeat_secs: 45
-  broker_name: "artemis-prod"
+  broker_name: "artemis-cluster"
 
-destinations:
-  queues:
-    # Artemis supports various naming conventions
-    high_priority: "hp.orders"
-    standard: "standard.processing"
-    background: "bg.maintenance"
-  topics:
-    events: "events.business"
-    monitoring: "monitor.metrics"
+# Artemis handles cluster coordination internally
+scaling:
+  enabled: true
+  interval_secs: 5
+  workers:
+    orders: "5-20"                    # Higher scaling for cluster
 ```
 
-## 🔄 Broker Detection
+## 🧪 Testing with Both Brokers
 
-The service automatically detects the broker type based on configuration:
+### Integration Test Setup
 
 ```rust
-// Automatic broker detection
-match config.broker.broker_type.as_str() {
-    "activemq" => {
-        info!("🔗 Configuring for ActiveMQ broker");
-        Box::new(ActiveMQMonitor::new(config))
+#[cfg(test)]
+mod broker_tests {
+    use super::*;
+    
+    async fn test_broker_compatibility(broker_type: &str) -> Result<()> {
+        let config_file = match broker_type {
+            "activemq" => "test-activemq.yaml",
+            "artemis" => "test-artemis.yaml",
+            _ => panic!("Unknown broker type"),
+        };
+        
+        let config = Config::load(config_file)?;
+        let mut producer = StompProducer::new(config.clone()).await?;
+        
+        // Test basic functionality
+        producer.send_queue("test", "compatibility test").await?;
+        
+        // Test with headers
+        let mut headers = HashMap::new();
+        headers.insert("JMSPriority".to_string(), "5".to_string());
+        
+        producer.send_queue_with_headers(
+            "test", 
+            "test with headers",
+            headers
+        ).await?;
+        
+        Ok(())
     }
-    "artemis" => {
-        info!("🔗 Configuring for Apache Artemis broker");
-        Box::new(ArtemisMonitor::new(config))
+    
+    #[tokio::test]
+    async fn test_activemq_compatibility() {
+        test_broker_compatibility("activemq").await.unwrap();
     }
-    _ => return Err(anyhow!("Unsupported broker type")),
+    
+    #[tokio::test]
+    async fn test_artemis_compatibility() {
+        test_broker_compatibility("artemis").await.unwrap();
+    }
 }
 ```
 
-## 📊 Monitoring Differences
-
-### ActiveMQ Monitoring
-
-- **API Endpoint**: `http://host:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,destinationType=Queue,destinationName=*`
-- **Queue Metrics**: `QueueSize`, `ConsumerCount`, `DequeueCount`
-- **Health Check**: Broker status via management API
-
-### Artemis Monitoring
-
-- **API Endpoint**: `http://host:8161/console/jolokia/read/org.apache.activemq.artemis:broker=broker,component=addresses,address=*,subcomponent=queues,routing-type=anycast,queue=*`
-- **Queue Metrics**: `MessageCount`, `ConsumerCount`, `MessagesAdded`
-- **Health Check**: Broker status via management console API
-
-## 🔧 Configuration Migration
-
-### ActiveMQ to Artemis
+### Docker Compose for Testing
 
 ```yaml
-# Before (ActiveMQ)
-broker:
-  type: "activemq"
-  broker_name: "localhost"
-destinations:
-  queues:
-    orders: "/queue/orders"
+# docker-compose.test.yml
+version: '3.8'
 
-# After (Artemis)
-broker:
-  type: "artemis"
-  broker_name: "broker"
-destinations:
-  queues:
-    orders: "orders"              # Remove /queue/ prefix
+services:
+  activemq:
+    image: apache/activemq-classic:latest
+    ports:
+      - "61613:61613"
+      - "8161:8161"
+    environment:
+      ACTIVEMQ_ADMIN_LOGIN: admin
+      ACTIVEMQ_ADMIN_PASSCODE: admin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8161/admin/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  artemis:
+    image: apache/activemq-artemis:latest
+    ports:
+      - "61614:61613"    # Different port to avoid conflict
+      - "8162:8161"      # Different port to avoid conflict
+    environment:
+      ARTEMIS_USERNAME: artemis
+      ARTEMIS_PASSWORD: artemis
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8161/console/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  test-runner:
+    build: .
+    depends_on:
+      activemq:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+    environment:
+      - RUST_LOG=info
+    command: cargo test --features integration-tests
 ```
 
-### Artemis to ActiveMQ
+## 📈 Monitoring and Metrics
 
-```yaml
-# Before (Artemis)
-broker:
-  type: "artemis"
-  broker_name: "broker"
-destinations:
-  queues:
-    transactions: "jns.db.transaction"
-
-# After (ActiveMQ)
-broker:
-  type: "activemq"
-  broker_name: "localhost"
-destinations:
-  queues:
-    transactions: "/queue/jns.db.transaction"  # Add /queue/ prefix
-```
-
-## 🚀 Multi-Environment Setup
-
-### Development with ActiveMQ
-
-```yaml
-# dev-activemq.yaml
-broker:
-  type: "activemq"
-  host: "localhost"
-  username: "admin"
-  password: "admin"
-  broker_name: "localhost"
-
-scaling:
-  enabled: false                  # Disable for development
-```
-
-### Staging with Artemis
-
-```yaml
-# staging-artemis.yaml
-broker:
-  type: "artemis"
-  host: "staging-artemis.company.com"
-  username: "staging_user"
-  password: "${ARTEMIS_STAGING_PASSWORD}"
-  broker_name: "artemis-staging"
-
-scaling:
-  enabled: true
-  interval_secs: 10
-```
-
-### Production Hybrid
-
-Some organizations run both brokers:
-
-```yaml
-# production-activemq.yaml
-broker:
-  type: "activemq"
-  host: "activemq-prod.company.com"
-  
-# production-artemis.yaml  
-broker:
-  type: "artemis"
-  host: "artemis-prod.company.com"
-```
-
-## 🔍 Troubleshooting Multi-Broker Issues
-
-### Common ActiveMQ Issues
-
-| Issue | Solution |
-|-------|----------|
-| **Connection refused to port 8161** | Verify ActiveMQ web console is enabled |
-| **Jolokia API not accessible** | Check if Jolokia is enabled in ActiveMQ config |
-| **Queue not found** | Verify queue name includes `/queue/` prefix |
-| **Authentication failed** | Check username/password in `conf/jetty-realm.properties` |
-
-### Common Artemis Issues
-
-| Issue | Solution |
-|-------|----------|
-| **Console not accessible** | Verify Artemis web console is enabled |
-| **Broker name incorrect** | Check `broker.xml` for actual broker name |
-| **Queue format wrong** | Remove `/queue/` prefix for Artemis |
-| **Management API disabled** | Enable management in `broker.xml` |
-
-### Debug Commands
+### ActiveMQ Classic Monitoring
 
 ```bash
-# Test ActiveMQ API
-curl -u admin:admin "http://localhost:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost"
+# Access JMX metrics
+curl -u admin:admin "http://localhost:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,destinationType=Queue,destinationName=orders/QueueSize"
 
-# Test Artemis API  
-curl -u admin:admin "http://localhost:8161/console/jolokia/read/org.apache.activemq.artemis:broker=broker"
-
-# Check broker connectivity
-telnet localhost 61613
+# Web console
+open http://localhost:8161/admin/
 ```
 
-## 🎯 Best Practices
+### Apache Artemis Monitoring
 
-### 1. Environment-Specific Configurations
-
-Use different config files per environment:
 ```bash
-cargo run -- --config config/dev-activemq.yaml
-cargo run -- --config config/prod-artemis.yaml
+# Access management API
+curl -u artemis:artemis "http://localhost:8161/console/jolokia/read/org.apache.activemq.artemis:broker=\"artemis\",component=addresses,address=\"orders\",subcomponent=queues,routing-type=\"anycast\",queue=\"orders\"/MessageCount"
+
+# Web console
+open http://localhost:8161/console/
 ```
 
-### 2. Broker Health Monitoring
+## ⚠️ Known Limitations and Considerations
 
-Both brokers support health endpoints:
-- **ActiveMQ**: `http://host:8161/admin/`
-- **Artemis**: `http://host:8161/console/`
+### ActiveMQ Classic
 
-### 3. Security Configuration
+- **Memory Management**: Can consume significant memory with large queues
+- **Clustering**: Requires external coordination for master/slave setup
+- **Protocol Support**: Primarily JMS-focused
 
-```yaml
-broker:
-  username: "${BROKER_USERNAME}"     # Use environment variables
-  password: "${BROKER_PASSWORD}"     # Never hardcode passwords
-```
+### Apache Artemis
 
-### 4. Network Configuration
+- **Configuration Complexity**: More configuration options can be overwhelming
+- **Resource Usage**: More aggressive about disk usage for persistence
+- **Learning Curve**: Address model concepts (anycast/multicast) need understanding
 
-Ensure both STOMP and management ports are accessible:
-```bash
-# Test STOMP connectivity
-telnet broker-host 61613
+## 🎯 Choosing the Right Broker
 
-# Test management API
-curl -I http://broker-host:8161
-```
+### Choose ActiveMQ Classic When:
 
-## 📈 Performance Considerations
+- ✅ You have existing ActiveMQ expertise
+- ✅ You need proven stability in enterprise environments
+- ✅ You primarily use JMS features
+- ✅ You have moderate message volumes
 
-### ActiveMQ
-- **Memory Usage**: Configure appropriate memory limits
-- **Persistence**: Configure KahaDB or other persistence
-- **Clustering**: Set up master-slave or network of brokers
+### Choose Apache Artemis When:
 
-### Artemis
-- **Journal**: Configure journal for persistence
-- **Clustering**: Set up HA with shared store or replication
-- **Memory**: Configure global-max-size appropriately
+- ✅ You need high throughput and performance
+- ✅ You want modern clustering capabilities
+- ✅ You need multi-protocol support (AMQP, MQTT, etc.)
+- ✅ You have large message volumes or need better resource management
 
-## ⏭️ Next Steps
+Both brokers work seamlessly with the STOMP ActiveMQ Autoscale library, so you can choose based on your specific requirements and later migrate if needed.
 
-- Review [Configuration](Configuration.md) for detailed setup options
-- Check [API Reference](API-Reference.md) for implementation examples
-- See [Deployment](Deployment.md) for production broker configurations
+---
+
+← **Previous**: [Best Practices](Best-Practices.md) | **Next**: [Testing Guide](Testing-Guide.md) →
