@@ -3,39 +3,39 @@
 ## 📖 Documentation
 
 ### Getting Started
-- [🏠 **Home**](Home.md)
-- [📦 Installation Guide](Installation-Guide.md)
-- [⚙️ Configuration Reference](Configuration-Reference.md)
-- [📚 API Documentation](API-Documentation.md)
+- [🏠 **Home**](Home)
+- [📦 Installation Guide](Installation-Guide)
+- [⚙️ Configuration Reference](Configuration-Reference)
+- [📚 API Documentation](API-Documentation)
 
 ### Usage & Examples
-- [💡 Examples and Usage](Examples-and-Usage.md)
-- [✨ Best Practices](Best-Practices.md)
-- [🔗 Multi-Broker Support](Multi-Broker-Support.md)
+- [💡 Examples and Usage](Examples-and-Usage)
+- [✨ Best Practices](Best-Practices)
+- [🔗 Multi-Broker Support](Multi-Broker-Support)
 
 ### Testing & Development
-- [🧪 Testing Guide](Testing-Guide.md)
-- [🔧 Troubleshooting](Troubleshooting.md)
-- [🤝 Contributing Guide](Contributing-Guide.md)
+- [🧪 Testing Guide](Testing-Guide)
+- [🔧 Troubleshooting](Troubleshooting)
+- [🤝 Contributing Guide](Contributing-Guide)
 
 ---
 
 ## 🚀 Quick Links
 
 ### Configuration Examples
-- [Basic Setup](Configuration-Reference.md#basic-configuration)
-- [Production Config](Configuration-Reference.md#production-configuration)
-- [Multi-Broker](Multi-Broker-Support.md#configuration-examples)
+- [Basic Setup](Configuration-Reference#basic-configuration)
+- [Production Config](Configuration-Reference#production-configuration)
+- [Multi-Broker](Multi-Broker-Support#configuration-examples)
 
 ### Code Examples
-- [Simple Producer](Examples-and-Usage.md#simple-producer)
-- [Auto-Scaling Consumer](Examples-and-Usage.md#auto-scaling-consumer)
-- [Production Example](Examples-and-Usage.md#production-ready-example)
+- [Simple Producer](Examples-and-Usage#simple-producer)
+- [Auto-Scaling Consumer](Examples-and-Usage#auto-scaling-consumer)
+- [Production Example](Examples-and-Usage#production-ready-example)
 
 ### Troubleshooting
-- [Connection Issues](Troubleshooting.md#connection-issues)
-- [Message Problems](Troubleshooting.md#message-issues)
-- [Auto-Scaling Issues](Troubleshooting.md#auto-scaling-issues)
+- [Connection Issues](Troubleshooting#connection-issues)
+- [Message Problems](Troubleshooting#message-issues)
+- [Auto-Scaling Issues](Troubleshooting#auto-scaling-issues)
 
 ---
 

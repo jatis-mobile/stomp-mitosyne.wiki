@@ -556,4 +556,4 @@ if config.is_auto_scaling_enabled() {
 
 ---
 
-← **Previous**: [Installation Guide](Installation-Guide.md) | **Next**: [API Documentation](API-Documentation.md) →
+← **Previous**: [Installation Guide](Installation-Guide) | **Next**: [API Documentation](API-Documentation) →

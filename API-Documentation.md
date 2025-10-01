@@ -555,4 +555,4 @@ println!("Connected to: {}", config.broker.host);
 
 ---
 
-← **Previous**: [Configuration Reference](Configuration-Reference.md) | **Next**: [Examples and Usage](Examples-and-Usage.md) →
+← **Previous**: [Configuration Reference](Configuration-Reference) | **Next**: [Examples and Usage](Examples-and-Usage) →

@@ -872,4 +872,4 @@ cargo run
 
 ---
 
-← **Previous**: [API Documentation](API-Documentation.md) | **Next**: [Best Practices](Best-Practices.md) →
+← **Previous**: [API Documentation](API-Documentation) | **Next**: [Best Practices](Best-Practices) →

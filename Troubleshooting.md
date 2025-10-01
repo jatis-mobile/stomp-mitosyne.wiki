@@ -632,4 +632,4 @@ Include this information when reporting bugs:
 
 ---
 
-← **Previous**: [Testing Guide](Testing-Guide.md) | **Next**: [Contributing Guide](Contributing-Guide.md) →
+← **Previous**: [Testing Guide](Testing-Guide) | **Next**: [Contributing Guide](Contributing-Guide) →

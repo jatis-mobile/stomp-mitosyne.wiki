@@ -704,4 +704,4 @@ New contributors can:
 
 Thank you for contributing to the STOMP ActiveMQ Autoscale library! Your contributions help make messaging in Rust more accessible and reliable for everyone.
 
-← **Previous**: [Troubleshooting](Troubleshooting.md) | **Home**: [Wiki Home](Home.md)
+← **Previous**: [Troubleshooting](Troubleshooting) | **Home**: [Wiki Home](Home)

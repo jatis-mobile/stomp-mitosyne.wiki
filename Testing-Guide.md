@@ -996,4 +996,4 @@ ci: lint test coverage
 
 ---
 
-← **Previous**: [Multi-Broker Support](Multi-Broker-Support.md) | **Next**: [Troubleshooting](Troubleshooting.md) →
+← **Previous**: [Multi-Broker Support](Multi-Broker-Support) | **Next**: [Troubleshooting](Troubleshooting) →

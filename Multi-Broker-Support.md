@@ -520,4 +520,4 @@ Both brokers work seamlessly with the STOMP ActiveMQ Autoscale library, so you c
 
 ---
 
-← **Previous**: [Best Practices](Best-Practices.md) | **Next**: [Testing Guide](Testing-Guide.md) →
+← **Previous**: [Best Practices](Best-Practices) | **Next**: [Testing Guide](Testing-Guide) →

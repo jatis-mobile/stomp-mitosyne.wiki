@@ -737,4 +737,4 @@ mod integration_tests {
 
 ---
 
-← **Previous**: [Examples and Usage](Examples-and-Usage.md) | **Next**: [Multi-Broker Support](Multi-Broker-Support.md) →
+← **Previous**: [Examples and Usage](Examples-and-Usage) | **Next**: [Multi-Broker Support](Multi-Broker-Support) →

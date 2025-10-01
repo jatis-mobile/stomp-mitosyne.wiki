@@ -453,11 +453,11 @@ BROKER_HOST=broker.production.com
 
 ## 🏁 Next Steps
 
-1. **[Configure your service](Configuration-Reference.md)** - Detailed configuration options
-2. **[Explore the API](API-Documentation.md)** - Learn about available methods
-3. **[Run examples](Examples-and-Usage.md)** - Try comprehensive examples
-4. **[Learn best practices](Best-Practices.md)** - Optimal usage patterns
+1. **[Configure your service](Configuration-Reference)** - Detailed configuration options
+2. **[Explore the API](API-Documentation)** - Learn about available methods
+3. **[Run examples](Examples-and-Usage)** - Try comprehensive examples
+4. **[Learn best practices](Best-Practices)** - Optimal usage patterns
 
 ---
 
-← **Previous**: [Home](Home.md) | **Next**: [Configuration Reference](Configuration-Reference.md) →
+← **Previous**: [Home](Home) | **Next**: [Configuration Reference](Configuration-Reference) →

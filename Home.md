@@ -133,16 +133,16 @@ scaling:
 
 | Page | Description |
 |------|-------------|
-| **[🏠 Home](Home.md)** | This overview and quick start |
-| **[⚙️ Installation Guide](Installation-Guide.md)** | Setup, prerequisites, and broker configuration |
-| **[🔧 Configuration Reference](Configuration-Reference.md)** | Complete configuration documentation |
-| **[📚 API Documentation](API-Documentation.md)** | Detailed API reference and examples |
-| **[💡 Examples and Usage](Examples-and-Usage.md)** | Comprehensive usage examples |
-| **[✨ Best Practices](Best-Practices.md)** | Rust patterns and performance tips |
-| **[🔄 Multi-Broker Support](Multi-Broker-Support.md)** | ActiveMQ vs Artemis configuration |
-| **[🧪 Testing Guide](Testing-Guide.md)** | Testing strategies and examples |
-| **[🔍 Troubleshooting](Troubleshooting.md)** | Common issues and solutions |
-| **[🤝 Contributing Guide](Contributing-Guide.md)** | Development and contribution guidelines |
+| **[🏠 Home](Home)** | This overview and quick start |
+| **[⚙️ Installation Guide](Installation-Guide)** | Setup, prerequisites, and broker configuration |
+| **[🔧 Configuration Reference](Configuration-Reference)** | Complete configuration documentation |
+| **[📚 API Documentation](API-Documentation)** | Detailed API reference and examples |
+| **[💡 Examples and Usage](Examples-and-Usage)** | Comprehensive usage examples |
+| **[✨ Best Practices](Best-Practices)** | Rust patterns and performance tips |
+| **[🔄 Multi-Broker Support](Multi-Broker-Support)** | ActiveMQ vs Artemis configuration |
+| **[🧪 Testing Guide](Testing-Guide)** | Testing strategies and examples |
+| **[🔍 Troubleshooting](Troubleshooting)** | Common issues and solutions |
+| **[🤝 Contributing Guide](Contributing-Guide)** | Development and contribution guidelines |
 
 ## 🎯 How Auto-Scaling Works
 
@@ -171,11 +171,11 @@ scaling:
 
 ## 🚦 Getting Started
 
-1. **[Install Prerequisites](Installation-Guide.md)** - Rust toolchain and message broker
-2. **[Configure Your Service](Configuration-Reference.md)** - Set up connection and destinations
-3. **[Run Examples](Examples-and-Usage.md)** - Try the comprehensive examples
-4. **[Read Best Practices](Best-Practices.md)** - Learn optimal usage patterns
+1. **[Install Prerequisites](Installation-Guide)** - Rust toolchain and message broker
+2. **[Configure Your Service](Configuration-Reference)** - Set up connection and destinations
+3. **[Run Examples](Examples-and-Usage)** - Try the comprehensive examples
+4. **[Read Best Practices](Best-Practices)** - Learn optimal usage patterns
 
 ---
 
-**Next**: [Installation Guide](Installation-Guide.md) →
+**Next**: [Installation Guide](Installation-Guide) →
