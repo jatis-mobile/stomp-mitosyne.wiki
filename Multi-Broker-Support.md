@@ -152,6 +152,200 @@ cd mybroker
 bin/artemis run
 ```
 
+## 🎯 Destination Path Handling
+
+### Automatic Prefix Removal
+
+The STOMP ActiveMQ Autoscale library automatically handles `/queue/` and `/topic/` prefixes for backward compatibility and broker optimization:
+
+#### How It Works
+
+1. **Legacy Compatibility**: The library strips `/queue/` and `/topic/` prefixes from destination names
+2. **Broker-Specific Formatting**: Destinations are then formatted appropriately for each broker type
+3. **Transparent Operation**: This happens automatically - no code changes required
+
+```rust
+use stomp_activemq_autoscale::utils::normalize_destination_name;
+
+// Legacy prefixes are automatically removed
+assert_eq!(normalize_destination_name("/queue/orders"), "orders");
+assert_eq!(normalize_destination_name("/topic/events"), "events");
+assert_eq!(normalize_destination_name("clean-name"), "clean-name");
+```
+
+#### Configuration Effects
+
+**Before (with prefixes)**:
+```yaml
+destinations:
+  queues:
+    orders: "/queue/orders"           # Legacy format
+    payments: "/queue/payment.queue"   # Legacy format
+  topics:
+    events: "/topic/system.events"    # Legacy format
+```
+
+**After (clean names)**:
+```yaml
+destinations:
+  queues:
+    orders: "orders"                  # Clean format (recommended)
+    payments: "payment.queue"          # Clean format (recommended)
+  topics:
+    events: "system.events"            # Clean format (recommended)
+```
+
+#### Broker-Specific Behavior
+
+##### ActiveMQ Classic
+- **Internal Processing**: Prefixes removed → Clean names used internally
+- **STOMP Communication**: Prefixes added back for STOMP protocol
+- **Final STOMP Path**: `/queue/orders`, `/topic/events`
+
+```rust
+// For ActiveMQ Classic
+let destination = build_stomp_destination(&BrokerType::ActiveMQ, "queue", "orders");
+// Result: "/queue/orders" - prefix added for STOMP compatibility
+```
+
+##### Apache Artemis
+- **Internal Processing**: Prefixes removed → Clean names used internally  
+- **STOMP Communication**: Clean names used directly (no prefixes)
+- **Final STOMP Path**: `orders`, `events`
+
+```rust
+// For Artemis
+let destination = build_stomp_destination(&BrokerType::Artemis, "queue", "orders");
+// Result: "orders" - clean name used directly
+```
+
+### Migration Benefits
+
+#### Simplified Configuration
+```yaml
+# Old way (still works but not recommended)
+destinations:
+  queues:
+    orders: "/queue/orders"
+    priority: "/queue/priority.orders"
+
+# New way (recommended)
+destinations:
+  queues:
+    orders: "orders"
+    priority: "priority.orders"
+```
+
+#### Code Clarity
+```rust
+// Both approaches work identically
+producer.send_queue("/queue/orders", "message").await?;  // Legacy
+producer.send_queue("orders", "message").await?;         // Clean (recommended)
+```
+
+#### Cross-Broker Compatibility
+- **Unified API**: Same code works with both ActiveMQ and Artemis
+- **Optimal Performance**: Each broker uses its preferred addressing format
+- **Future-Proof**: Ready for additional broker support
+
+### Implementation Details
+
+#### Normalization Function
+```rust
+pub fn normalize_destination_name(destination: &str) -> &str {
+    // Remove legacy prefixes if they exist
+    destination
+        .strip_prefix("/queue/")
+        .or_else(|| destination.strip_prefix("/topic/"))
+        .unwrap_or(destination)  // Return original if no prefix found
+}
+```
+
+#### Broker Destination Building
+```rust
+pub fn build_stomp_destination(broker_type: &BrokerType, dest_type: &str, name: &str) -> String {
+    match broker_type {
+        BrokerType::ActiveMQ => {
+            // ActiveMQ needs STOMP paths with prefixes
+            format!("/{}/{}", dest_type, name)
+        }
+        BrokerType::Artemis => {
+            // Artemis uses logical address names without prefixes
+            name.to_string()
+        }
+    }
+}
+```
+
+### Testing Prefix Removal
+
+```rust
+#[cfg(test)]
+mod prefix_tests {
+    use super::*;
+    
+    #[test]
+    fn test_prefix_normalization() {
+        // Queue prefixes
+        assert_eq!(normalize_destination_name("/queue/orders"), "orders");
+        assert_eq!(normalize_destination_name("/queue/payment.queue"), "payment.queue");
+        
+        // Topic prefixes  
+        assert_eq!(normalize_destination_name("/topic/events"), "events");
+        assert_eq!(normalize_destination_name("/topic/system.alerts"), "system.alerts");
+        
+        // No prefixes (clean names)
+        assert_eq!(normalize_destination_name("orders"), "orders");
+        assert_eq!(normalize_destination_name("events"), "events");
+        
+        // Edge cases
+        assert_eq!(normalize_destination_name("/queue/"), "");
+        assert_eq!(normalize_destination_name("/topic/"), "");
+    }
+    
+    #[test]
+    fn test_broker_destination_building() {
+        // ActiveMQ adds prefixes back
+        assert_eq!(build_stomp_destination(&BrokerType::ActiveMQ, "queue", "orders"), "/queue/orders");
+        assert_eq!(build_stomp_destination(&BrokerType::ActiveMQ, "topic", "events"), "/topic/events");
+        
+        // Artemis uses clean names
+        assert_eq!(build_stomp_destination(&BrokerType::Artemis, "queue", "orders"), "orders");
+        assert_eq!(build_stomp_destination(&BrokerType::Artemis, "topic", "events"), "events");
+    }
+}
+```
+
+### Best Practices for Destinations
+
+#### 1. Use Clean Names (Recommended)
+```yaml
+destinations:
+  queues:
+    orders: "orders"                    # ✅ Clean and simple
+    payments: "payment.processing"       # ✅ Hierarchical naming
+    dlq: "dead.letter.queue"            # ✅ Descriptive
+  topics:
+    events: "order.events"              # ✅ Domain-specific
+    alerts: "system.monitoring"          # ✅ Organized
+```
+
+#### 2. Legacy Support (Still Works)
+```yaml
+destinations:
+  queues:
+    orders: "/queue/orders"             # ⚠️ Legacy format (auto-normalized)
+    payments: "/queue/payments"          # ⚠️ Legacy format (auto-normalized)
+```
+
+#### 3. Mixed Approaches (Supported)
+```yaml
+destinations:
+  queues:
+    new_queue: "modern.queue"           # ✅ Clean format
+    legacy_queue: "/queue/old.queue"    # ⚠️ Legacy format (normalized automatically)
+```
+
 ## 🔍 Broker-Specific Features
 
 ### ActiveMQ Classic Features

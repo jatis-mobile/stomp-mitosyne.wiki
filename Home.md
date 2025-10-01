@@ -116,10 +116,16 @@ broker:
 
 destinations:
   queues:
-    orders: "/queue/orders"
-    priority_orders: "/queue/priority.orders"
+    orders: "orders"                     # Clean format (recommended)
+    priority_orders: "priority.orders"    # Hierarchical naming
   topics:
-    notifications: "/topic/notifications"
+    notifications: "notifications"        # Clean format (recommended)
+    
+# Legacy format with prefixes also supported:
+#  queues:
+#    orders: "/queue/orders"             # Auto-normalized internally
+#  topics:
+#    notifications: "/topic/notifications" # Auto-normalized internally
 
 scaling:
   enabled: true

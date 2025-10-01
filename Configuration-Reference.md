@@ -146,6 +146,25 @@ destinations:
     broadcasts: "/topic/public.announcements"
 ```
 
+### Automatic Prefix Handling
+
+The library automatically handles `/queue/` and `/topic/` prefixes for backward compatibility:
+
+```yaml
+destinations:
+  queues:
+    # Both formats work identically (clean format recommended):
+    modern_queue: "orders"              # ✅ Clean format (recommended)
+    legacy_queue: "/queue/orders"       # ⚠️ Legacy format (auto-normalized)
+  topics:
+    modern_topic: "events"              # ✅ Clean format (recommended) 
+    legacy_topic: "/topic/events"       # ⚠️ Legacy format (auto-normalized)
+```
+
+**Effect**: The library strips prefixes internally and formats destinations appropriately for each broker type:
+- **ActiveMQ**: Uses full STOMP paths (`/queue/orders`, `/topic/events`)
+- **Artemis**: Uses clean names (`orders`, `events`)
+
 ### Queue Naming Conventions
 
 | Pattern | Example | Use Case |

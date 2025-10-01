@@ -124,6 +124,23 @@ impl StompProducer {
 }
 ```
 
+### Destination Name Handling
+
+The library automatically handles legacy `/queue/` and `/topic/` prefixes:
+
+```rust
+// All of these are equivalent:
+producer.send_queue("/queue/orders", "message").await?;    // Legacy format
+producer.send_queue("orders", "message").await?;           // Clean format (recommended)
+
+// The library normalizes destination names automatically:
+use stomp_activemq_autoscale::utils::normalize_destination_name;
+assert_eq!(normalize_destination_name("/queue/orders"), "orders");
+assert_eq!(normalize_destination_name("/topic/events"), "events");
+```
+
+**Note**: For optimal cross-broker compatibility, use clean destination names without prefixes. The library will add appropriate prefixes internally based on the broker type.
+
 ### Producer Examples
 
 #### Basic Usage
