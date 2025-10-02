@@ -477,7 +477,7 @@ scaling:
 ### ActiveMQ Classic Connection
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, stomp_producer::StompProducer};
+use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -500,7 +500,7 @@ async fn main() -> Result<()> {
 ### Apache Artemis Connection
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, stomp_producer::StompProducer};
+use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
 
 #[tokio::main]
 async fn main() -> Result<()> {

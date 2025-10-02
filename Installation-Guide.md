@@ -282,7 +282,7 @@ Create `test_connection.rs`:
 
 ```rust
 use stomp_activemq_autoscale::config::Config;
-use stomp_activemq_autoscale::stomp_producer::StompProducer;
+use stomp_activemq_autoscale::producer::StompProducer;
 use anyhow::Result;
 
 #[tokio::main]

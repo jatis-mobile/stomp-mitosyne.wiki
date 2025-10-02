@@ -279,7 +279,7 @@ All public APIs must have documentation:
 /// # Examples
 ///
 /// ```rust
-/// use stomp_activemq_autoscale::StompProducer;
+/// use stomp_activemq_autoscale::producer::StompProducer;
 ///
 /// # tokio::runtime::Runtime::new().unwrap().block_on(async {
 /// let producer = StompProducer::new(config).await?;
@@ -366,7 +366,7 @@ mod tests {
 
 ```rust
 // tests/integration_tests.rs
-use stomp_activemq_autoscale::*;
+use stomp_activemq_autoscale::{config::Config, producer::StompProducer, listener::StompListener};
 use testcontainers::*;
 
 #[tokio::test]
