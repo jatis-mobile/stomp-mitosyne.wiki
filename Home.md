@@ -18,7 +18,7 @@ A production-ready STOMP messaging library implemented in Rust with intelligent 
 ### Simple Producer Example
 
 ```rust
-use stomp_activemq_autoscale::{
+use stomp_mitosyne::{
     config::Config,
     producer::StompProducer,
 };
@@ -54,7 +54,7 @@ async fn main() -> Result<()> {
 ### Simple Consumer Example
 
 ```rust
-use stomp_activemq_autoscale::{
+use stomp_mitosyne::{
     config::Config,
     listener::StompListener,
 };

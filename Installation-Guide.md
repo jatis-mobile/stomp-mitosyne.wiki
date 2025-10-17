@@ -66,14 +66,14 @@ brew install openssl
 ### Add to Existing Project
 
 ```bash
-cargo add stomp-activemq-autoscale
+cargo add stomp-mitosyne
 ```
 
 Or add manually to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-stomp-activemq-autoscale = "0.1.0"
+stomp-mitosyne = "0.1.0"
 tokio = { version = "1.32", features = ["full", "signal"] }
 anyhow = "1.0"
 serde = { version = "1.0", features = ["derive"] }
@@ -87,7 +87,7 @@ cargo new my-stomp-service
 cd my-stomp-service
 
 # Add dependencies
-cargo add stomp-activemq-autoscale
+cargo add stomp-mitosyne
 cargo add tokio --features full,signal
 cargo add anyhow
 cargo add serde --features derive  
@@ -281,8 +281,8 @@ retry:
 Create `test_connection.rs`:
 
 ```rust
-use stomp_activemq_autoscale::config::Config;
-use stomp_activemq_autoscale::producer::StompProducer;
+use stomp_mitosyne::config::Config;
+use stomp_mitosyne::producer::StompProducer;
 use anyhow::Result;
 
 #[tokio::main]

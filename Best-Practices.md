@@ -9,7 +9,7 @@ This guide covers idiomatic Rust patterns, error handling strategies, and perfor
 The library follows Rust's builder pattern conventions for configurability:
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 
 // ✅ Good: Chain configurations fluently
 let listener = StompListener::new(config)

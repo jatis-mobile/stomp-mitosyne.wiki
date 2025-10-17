@@ -284,7 +284,7 @@ No error messages
    ```rust
    // Add to main()
    tracing_subscriber::fmt()
-       .with_env_filter("stomp_activemq_autoscale=debug")
+       .with_env_filter("stomp_mitosyne=debug")
        .init();
    ```
 
@@ -373,7 +373,7 @@ No scaling log messages
 3. **Enable Scaling Debug Logs**
    ```rust
    tracing_subscriber::fmt()
-       .with_env_filter("stomp_activemq_autoscale::scaling=debug")
+       .with_env_filter("stomp_mitosyne::scaling=debug")
        .init();
    ```
 
@@ -404,7 +404,7 @@ fn init_logging() {
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
                 .unwrap_or_else(|_| {
-                    "stomp_activemq_autoscale=debug,info".into()
+                    "stomp_mitosyne=debug,info".into()
                 })
         )
         .with(tracing_subscriber::fmt::layer())
@@ -424,13 +424,13 @@ async fn main() -> Result<()> {
 
 ```bash
 # Enable debug logging
-export RUST_LOG="stomp_activemq_autoscale=debug"
+export RUST_LOG="stomp_mitosyne=debug"
 
 # Enable trace logging (very verbose)
-export RUST_LOG="stomp_activemq_autoscale=trace"
+export RUST_LOG="stomp_mitosyne=trace"
 
 # Debug specific modules
-export RUST_LOG="stomp_activemq_autoscale::client=debug,stomp_activemq_autoscale::scaling=debug"
+export RUST_LOG="stomp_mitosyne::client=debug,stomp_mitosyne::scaling=debug"
 ```
 
 ### Network Debugging

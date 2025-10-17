@@ -39,11 +39,11 @@ cargo install cargo-watch cargo-audit cargo-tarpaulin
 ```bash
 # Fork the repository on GitHub
 # Then clone your fork
-git clone https://github.com/YOUR_USERNAME/stomp-activemq-autoscale.git
-cd stomp-activemq-autoscale
+git clone https://github.com/YOUR_jatis-mobile/stomp-mitosyne.git
+cd stomp-mitosyne
 
 # Add upstream remote
-git remote add upstream https://github.com/ORIGINAL_OWNER/stomp-activemq-autoscale.git
+git remote add upstream https://github.com/jatis-mobile/stomp-mitosyne.git
 
 # Verify remotes
 git remote -v
@@ -279,7 +279,7 @@ All public APIs must have documentation:
 /// # Examples
 ///
 /// ```rust
-/// use stomp_activemq_autoscale::producer::StompProducer;
+/// use stomp_mitosyne::producer::StompProducer;
 ///
 /// # tokio::runtime::Runtime::new().unwrap().block_on(async {
 /// let producer = StompProducer::new(config).await?;
@@ -366,7 +366,7 @@ mod tests {
 
 ```rust
 // tests/integration_tests.rs
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer, listener::StompListener};
+use stomp_mitosyne::{config::Config, producer::StompProducer, listener::StompListener};
 use testcontainers::*;
 
 #[tokio::test]

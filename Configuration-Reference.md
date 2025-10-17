@@ -521,7 +521,7 @@ retry:
 ### Loading Configuration
 
 ```rust
-use stomp_activemq_autoscale::config::Config;
+use stomp_mitosyne::config::Config;
 
 // Load from file
 let config = Config::load("config.yaml")?;
@@ -554,7 +554,7 @@ Configuration is validated at load time:
 ### Configuration in Code
 
 ```rust
-use stomp_activemq_autoscale::config::*;
+use stomp_mitosyne::config::*;
 
 // Access queue configuration
 if let Some(queue_path) = config.get_queue_config("orders") {

@@ -7,7 +7,7 @@ Complete API reference for the STOMP ActiveMQ Autoscale library. This page cover
 ### High-Level API Overview
 
 ```rust
-use stomp_activemq_autoscale::{
+use stomp_mitosyne::{
     config::Config,                      // Configuration management
     producer::StompProducer,             // Message publishing
     listener::StompListener,             // Message consumption
@@ -22,7 +22,7 @@ use stomp_activemq_autoscale::{
 Central configuration management with YAML loading and validation.
 
 ```rust
-use stomp_activemq_autoscale::config::Config;
+use stomp_mitosyne::config::Config;
 
 impl Config {
     /// Load configuration from YAML file
@@ -57,7 +57,7 @@ impl Config {
 ### Usage Example
 
 ```rust
-use stomp_activemq_autoscale::config::Config;
+use stomp_mitosyne::config::Config;
 use anyhow::Result;
 
 #[tokio::main]
@@ -90,7 +90,7 @@ async fn main() -> Result<()> {
 High-performance message producer with connection reuse and JMS header support.
 
 ```rust
-use stomp_activemq_autoscale::producer::StompProducer;
+use stomp_mitosyne::producer::StompProducer;
 use std::collections::HashMap;
 
 impl StompProducer {
@@ -134,7 +134,7 @@ producer.send_queue("/queue/orders", "message").await?;    // Legacy format
 producer.send_queue("orders", "message").await?;           // Clean format (recommended)
 
 // The library normalizes destination names automatically:
-use stomp_activemq_autoscale::utils::normalize_destination_name;
+use stomp_mitosyne::utils::normalize_destination_name;
 assert_eq!(normalize_destination_name("/queue/orders"), "orders");
 assert_eq!(normalize_destination_name("/topic/events"), "events");
 ```
@@ -146,7 +146,7 @@ assert_eq!(normalize_destination_name("/topic/events"), "events");
 #### Basic Usage
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use anyhow::Result;
 
 #[tokio::main]
@@ -167,7 +167,7 @@ async fn main() -> Result<()> {
 #### Advanced Usage with JMS Headers
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use std::collections::HashMap;
 use anyhow::Result;
 
@@ -226,7 +226,7 @@ The library supports standard JMS headers:
 Flexible message consumer with builder pattern and graceful shutdown support.
 
 ```rust
-use stomp_activemq_autoscale::listener::StompListener;
+use stomp_mitosyne::listener::StompListener;
 use std::future::Future;
 use anyhow::Result;
 
@@ -259,7 +259,7 @@ impl StompListener {
 #### Basic Consumer
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::Result;
 
 async fn handle_order(message: String) -> Result<()> {
@@ -300,7 +300,7 @@ async fn main() -> Result<()> {
 #### Advanced Consumer with Error Handling
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::{Result, Context};
 use tracing::{info, warn, error};
 
@@ -369,7 +369,7 @@ struct Payment {
 Handle for controlling listener lifecycle and graceful shutdown.
 
 ```rust
-use stomp_activemq_autoscale::listener_handle::StompListenerHandle;
+use stomp_mitosyne::listener_handle::StompListenerHandle;
 
 impl StompListenerHandle {
     /// Send shutdown signal (non-blocking)
@@ -385,7 +385,7 @@ impl StompListenerHandle {
 #### Simple Shutdown
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::Result;
 
 #[tokio::main]
@@ -416,7 +416,7 @@ async fn main() -> Result<()> {
 #### Advanced Shutdown with Timeout
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use tokio::time::{timeout, Duration};
 use anyhow::Result;
 

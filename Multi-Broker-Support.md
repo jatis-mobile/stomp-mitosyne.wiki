@@ -165,7 +165,7 @@ The STOMP ActiveMQ Autoscale library automatically handles `/queue/` and `/topic
 3. **Transparent Operation**: This happens automatically - no code changes required
 
 ```rust
-use stomp_activemq_autoscale::utils::normalize_destination_name;
+use stomp_mitosyne::utils::normalize_destination_name;
 
 // Legacy prefixes are automatically removed
 assert_eq!(normalize_destination_name("/queue/orders"), "orders");
@@ -477,7 +477,7 @@ scaling:
 ### ActiveMQ Classic Connection
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -500,7 +500,7 @@ async fn main() -> Result<()> {
 ### Apache Artemis Connection
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 
 #[tokio::main]
 async fn main() -> Result<()> {

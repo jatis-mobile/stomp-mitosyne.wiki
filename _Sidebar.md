@@ -41,10 +41,10 @@
 
 ## 🔗 External Resources
 
-- [📦 Crates.io](https://crates.io/crates/stomp-activemq-autoscale)
-- [📚 Docs.rs](https://docs.rs/stomp-activemq-autoscale)
-- [🐙 GitHub Repository](https://github.com/username/stomp-activemq-autoscale)
-- [🐛 Report Issues](https://github.com/username/stomp-activemq-autoscale/issues)
+- [📦 Crates.io](https://crates.io/crates/stomp-mitosyne)
+- [📚 Docs.rs](https://docs.rs/stomp-mitosyne)
+- [🐙 GitHub Repository](https://github.com/jatis-mobile/stomp-mitosyne)
+- [🐛 Report Issues](https://github.com/jatis-mobile/stomp-mitosyne/issues)
 
 ---
 

@@ -12,7 +12,7 @@ This example demonstrates all major features including producers, consumers, JMS
 // examples/stomp-basic-examples/src/main.rs
 use anyhow::Result;
 use std::collections::HashMap;
-use stomp_activemq_autoscale::{
+use stomp_mitosyne::{
     config::Config,
     producer::StompProducer,
     listener::StompListener,
@@ -247,7 +247,7 @@ retry:
 ### Simple Message Producer
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use anyhow::Result;
 
 #[tokio::main]
@@ -268,7 +268,7 @@ async fn main() -> Result<()> {
 ### Batch Message Sending
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use anyhow::Result;
 
 async fn send_batch_orders(producer: &mut StompProducer) -> Result<()> {
@@ -304,7 +304,7 @@ async fn main() -> Result<()> {
 ### JMS Headers Examples
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use std::collections::HashMap;
 use anyhow::Result;
 
@@ -373,7 +373,7 @@ async fn main() -> Result<()> {
 ### Basic Message Consumer
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::Result;
 
 async fn process_order(message: String) -> Result<()> {
@@ -407,7 +407,7 @@ async fn main() -> Result<()> {
 ### Advanced Consumer with Error Recovery
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::{Result, Context};
 use tracing::{info, warn, error};
 use serde::{Deserialize, Serialize};
@@ -536,7 +536,7 @@ async fn main() -> Result<()> {
 ### Simple Graceful Shutdown
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use anyhow::Result;
 
 #[tokio::main]
@@ -567,7 +567,7 @@ async fn main() -> Result<()> {
 ### Advanced Shutdown with Multiple Signals
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, listener::StompListener};
+use stomp_mitosyne::{config::Config, listener::StompListener};
 use tokio::signal;
 use anyhow::Result;
 
@@ -639,7 +639,7 @@ async fn main() -> Result<()> {
 The library handles reconnection automatically, but you can monitor connection status:
 
 ```rust
-use stomp_activemq_autoscale::{config::Config, producer::StompProducer};
+use stomp_mitosyne::{config::Config, producer::StompProducer};
 use anyhow::Result;
 use tracing::{info, warn};
 
@@ -673,7 +673,7 @@ async fn main() -> Result<()> {
 Here's a production-ready example combining all patterns:
 
 ```rust
-use stomp_activemq_autoscale::{
+use stomp_mitosyne::{
     config::Config,
     producer::StompProducer,
     listener::StompListener,
