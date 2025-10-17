@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide covers setting up the STOMP ActiveMQ Autoscale library, including Rust toolchain requirements, message broker configuration, and dependency management.
+This guide covers setting up the STOMP Mitosyne Library, including Rust toolchain requirements, message broker configuration, and dependency management.
 
 ## 📋 Prerequisites
 

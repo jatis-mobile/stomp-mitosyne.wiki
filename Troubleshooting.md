@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common issues and solutions when working with the STOMP ActiveMQ Autoscale library. This guide covers connection problems, configuration issues, and debugging techniques.
+Common issues and solutions when working with the STOMP Mitosyne Library. This guide covers connection problems, configuration issues, and debugging techniques.
 
 ## 🔍 Quick Diagnosis
 

@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to the STOMP ActiveMQ Autoscale library! This guide will help you get started with development and understand our contribution process.
+Thank you for your interest in contributing to the STOMP Mitosyne Library! This guide will help you get started with development and understand our contribution process.
 
 ## 📋 Table of Contents
 
@@ -702,6 +702,6 @@ New contributors can:
 
 ---
 
-Thank you for contributing to the STOMP ActiveMQ Autoscale library! Your contributions help make messaging in Rust more accessible and reliable for everyone.
+Thank you for contributing to the STOMP Mitosyne Library! Your contributions help make messaging in Rust more accessible and reliable for everyone.
 
 ← **Previous**: [Troubleshooting](Troubleshooting) | **Home**: [Wiki Home](Home)

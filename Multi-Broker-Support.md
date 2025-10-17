@@ -1,6 +1,6 @@
 # Multi-Broker Support
 
-The STOMP ActiveMQ Autoscale library supports both **Apache ActiveMQ Classic** and **Apache Artemis** brokers. This page covers configuration differences, compatibility, and best practices for each broker type.
+The STOMP Mitosyne Library supports both **Apache ActiveMQ Classic** and **Apache Artemis** brokers. This page covers configuration differences, compatibility, and best practices for each broker type.
 
 ## 🔄 Supported Brokers
 
@@ -156,7 +156,7 @@ bin/artemis run
 
 ### Automatic Prefix Removal
 
-The STOMP ActiveMQ Autoscale library automatically handles `/queue/` and `/topic/` prefixes for backward compatibility and broker optimization:
+The STOMP Mitosyne Library automatically handles `/queue/` and `/topic/` prefixes for backward compatibility and broker optimization:
 
 #### How It Works
 
@@ -710,7 +710,7 @@ open http://localhost:8161/console/
 - ✅ You need multi-protocol support (AMQP, MQTT, etc.)
 - ✅ You have large message volumes or need better resource management
 
-Both brokers work seamlessly with the STOMP ActiveMQ Autoscale library, so you can choose based on your specific requirements and later migrate if needed.
+Both brokers work seamlessly with the STOMP Mitosyne Library, so you can choose based on your specific requirements and later migrate if needed.
 
 ---
 

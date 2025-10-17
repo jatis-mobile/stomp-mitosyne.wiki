@@ -1,6 +1,6 @@
 # API Documentation
 
-Complete API reference for the STOMP ActiveMQ Autoscale library. This page covers all public APIs, data structures, and usage patterns.
+Complete API reference for the STOMP Mitosyne Library. This page covers all public APIs, data structures, and usage patterns.
 
 ## 📚 Core Components
 

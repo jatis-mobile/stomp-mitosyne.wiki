@@ -1,4 +1,4 @@
-# STOMP ActiveMQ Autoscale Library
+# STOMP Mitosyne Library
 
 A production-ready STOMP messaging library implemented in Rust with intelligent auto-scaling capabilities, comprehensive error handling, and automatic reconnection features. Designed for both **ActiveMQ** and **Apache Artemis** brokers.
 

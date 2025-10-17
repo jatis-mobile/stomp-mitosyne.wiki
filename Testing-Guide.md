@@ -1,6 +1,6 @@
 # Testing Guide
 
-Complete guide for testing applications built with the STOMP ActiveMQ Autoscale library. This covers unit testing, integration testing, and continuous integration setups.
+Complete guide for testing applications built with the STOMP Mitosyne Library. This covers unit testing, integration testing, and continuous integration setups.
 
 ## 🧪 Testing Strategy
 

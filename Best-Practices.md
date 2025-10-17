@@ -1,6 +1,6 @@
 # Best Practices
 
-This guide covers idiomatic Rust patterns, error handling strategies, and performance optimization techniques when using the STOMP ActiveMQ Autoscale library.
+This guide covers idiomatic Rust patterns, error handling strategies, and performance optimization techniques when using the STOMP Mitosyne Library.
 
 ## 🦀 Idiomatic Rust Patterns
 

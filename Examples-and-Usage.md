@@ -1,6 +1,6 @@
 # Examples and Usage
 
-Comprehensive examples demonstrating real-world usage patterns of the STOMP ActiveMQ Autoscale library. All examples are based on the `stomp-basic-examples` from the examples directory.
+Comprehensive examples demonstrating real-world usage patterns of the STOMP Mitosyne Library. All examples are based on the `stomp-basic-examples` from the examples directory.
 
 ## 🎯 Complete Working Example
 

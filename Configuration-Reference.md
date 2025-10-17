@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Complete reference for configuring the STOMP ActiveMQ Autoscale library. Configuration is managed through YAML files with strong typing and validation.
+Complete reference for configuring the STOMP Mitosyne Library. Configuration is managed through YAML files with strong typing and validation.
 
 ## 📋 Configuration Structure
 

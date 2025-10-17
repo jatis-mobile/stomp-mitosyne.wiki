@@ -1,4 +1,4 @@
-# STOMP ActiveMQ Autoscale
+# STOMP Mitosyne
 
 ## 📖 Documentation
 
